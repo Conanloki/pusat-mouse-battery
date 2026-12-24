@@ -28,8 +28,9 @@ Kesin ticari model adı ve firmware sürümü henüz kaydedilmedi.
 | Ortam | Durum |
 | --- | --- |
 | Yukarıdaki Ubuntu ve donanım | Pil okuma ve gösterge doğrulandı |
-| Diğer Ubuntu sürümleri / Debian tabanlı dağıtımlar | Henüz test edilmedi; kurulum betiği apt-get ve udev gerektirir |
-| Fedora, Arch, openSUSE vb. | Henüz test edilmedi; elle bağımlılık ve izin kurulumu gerekir |
+| Diğer Ubuntu sürümleri, Debian, Linux Mint, Pop!_OS (`apt-get`) | Kurulum betiği destekler; gerçek donanımda test edilmedi |
+| Fedora (`dnf`), Arch / Manjaro (`pacman`), openSUSE (`zypper`) | Kurulum betiği destekler; gerçek donanımda test edilmedi |
+| Diğer Linux dağıtımları | Henüz test edilmedi; elle bağımlılık ve izin kurulumu gerekir |
 | Diğer masaüstleri | Henüz test edilmedi; AppIndicator / StatusNotifier desteği gerekir |
 | Başka mimariler | Henüz test edilmedi; HID ioctl sabitleri doğrulanmalıdır |
 | Bluetooth, farklı USB kimliği ve diğer Pusat modelleri | Mevcut cihaz bulma kodu desteklemiyor |
@@ -40,7 +41,14 @@ hidraw ve sysfs arayüzlerini kullanır. Gösterge ayrıca GTK 3, PyGObject,
 Ayatana AppIndicator ve masaüstünün sistem tepsisi desteğine bağlıdır.
 GNOME'da AppIndicator uzantısı etkin olmalıdır.
 
-## Ubuntu kurulumu
+## Ubuntu, Debian, Fedora, Arch ve openSUSE kurulumu
+
+Betik `apt-get`, `dnf`, `pacman` veya `zypper` arasından bulduğu ilk paket
+yöneticisini kullanır. Arch'ta önce sistemi güncelleyin (`sudo pacman -Syu`).
+openSUSE Leap 15.x desteklenmez; sistem Python sürümü 3.9'dan eskidir.
+
+Kurulum, ikon üretimi ve birim testleri Fedora 44, Arch, openSUSE Tumbleweed ve
+Leap 16.0 konteynerlerinde, fare ve masaüstü olmadan kontrol edildi.
 
 Repo klasöründe, normal masaüstü kullanıcınızın terminalinden:
 

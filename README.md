@@ -26,8 +26,9 @@ Brand name alone does not establish compatibility.
 | Component / environment | Status |
 | --- | --- |
 | Battery queries and desktop indicator on the environment above | Tested on real hardware |
-| Other Ubuntu releases and Debian-based distributions | Not tested; the installer requires `apt-get` and udev |
-| Fedora, Arch, openSUSE, and other Linux distributions | Not tested; manual dependency and permission setup required |
+| Other Ubuntu releases, Debian, Linux Mint, Pop!_OS (`apt-get`) | Installer support; not tested on real hardware |
+| Fedora (`dnf`), Arch / Manjaro (`pacman`), openSUSE (`zypper`) | Installer support; not tested on real hardware |
+| Other Linux distributions | Not tested; manual dependency and permission setup required |
 | Other desktop environments | Not tested; the indicator needs an AppIndicator / StatusNotifier host |
 | Other architectures | Not tested; HID ioctl constants need verification |
 | Bluetooth, other USB IDs, or other Pusat models | Not supported by the current device-discovery code |
@@ -40,7 +41,15 @@ requires GTK 3, Ayatana AppIndicator, and a compatible tray host. On GNOME,
 [AppIndicator support](https://github.com/ubuntu/gnome-shell-extension-appindicator)
 must be installed and enabled. Package availability alone is not a compatibility test.
 
-## Install on Ubuntu / apt-based systems
+## Install on Ubuntu, Debian, Fedora, Arch, and openSUSE
+
+The installer picks the first package manager it finds: `apt-get`, `dnf`,
+`pacman`, or `zypper`. On Arch, update the system first (`sudo pacman -Syu`);
+the installer does not refresh the package database. openSUSE Leap 15.x is not
+supported because its system Python is older than 3.9.
+
+Installation, icon generation, and the unit tests were checked in containers of
+Fedora 44, Arch, openSUSE Tumbleweed, and Leap 16.0, without a mouse or desktop.
 
 From your normal desktop user's terminal, inside this repository:
 
@@ -71,7 +80,7 @@ Root is needed for system installation, not for normal operation.
 
 ## Other Linux distributions: manual setup
 
-The included installer is not a universal Linux installer. Install the following
+If your distribution uses another package manager, install the following
 capabilities using your distribution's package manager; package names vary:
 
 - Python 3.9+; the terminal reader uses only its standard library.
@@ -181,7 +190,7 @@ is not proof of real hardware or desktop compatibility.
 | `mouse_battery.py` | Shared Linux hidraw reader and command-line tool |
 | `mouse_tray.py` | GTK/AppIndicator UI, background polling, local SVG/PNG icons |
 | `70-mouse-battery.rules` | Receiver-specific device permissions |
-| `install.sh` | apt/udev installation and per-user autostart |
+| `install.sh` | Package (apt/dnf/pacman/zypper) and udev installation, and per-user autostart |
 | `tests/` | Hardware-independent regression tests |
 | `docs/protocol.md` | Packet layout and actual observations |
 
