@@ -1,24 +1,28 @@
 #!/usr/bin/env bash
-# Kullanım: sudo bash install.sh
+# Usage: sudo bash install.sh
 set -euo pipefail
 DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
+# Translated message, or the given English text where Python is not installed yet.
+msg() {
+    HOME="${TARGET_HOME:-$HOME}" /usr/bin/python3 -B "$DIR/mouse_i18n.py" "$1" 2>/dev/null || echo "$2"
+}
 if [[ $EUID -ne 0 ]]; then
-    echo 'Kurulum için sudo bash install.sh çalıştırın.' >&2
+    msg install_user 'Run "sudo bash install.sh" from your desktop user account.' >&2
     exit 1
 fi
 TARGET_USER="${SUDO_USER:-}"
 if [[ -z "$TARGET_USER" || "$TARGET_USER" == root ]]; then
-    echo 'Masaüstü kullanıcınızdan sudo bash install.sh çalıştırın.' >&2
+    msg install_user 'Run "sudo bash install.sh" from your desktop user account.' >&2
     exit 1
 fi
 TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
 TARGET_GROUP="$(id -gn "$TARGET_USER")"
 if [[ -z "$TARGET_HOME" || ! -d "$TARGET_HOME" ]]; then
-    echo 'Kullanıcı ev dizini bulunamadı.' >&2
+    msg install_home 'User home directory not found.' >&2
     exit 1
 fi
 if ! command -v udevadm >/dev/null; then
-    echo 'Bu kurulum betiği udev gerektirir. README.md dosyasına bakın.' >&2
+    msg install_requires "This installer requires udev. See README.md." >&2
     exit 1
 fi
 # Select by package manager so derivatives work without a distribution list.
@@ -38,11 +42,11 @@ elif command -v zypper >/dev/null; then
         typelib-1_0-Gtk-3_0 typelib-1_0-GdkPixbuf-2_0 \
         typelib-1_0-AyatanaAppIndicator3-0_1 gdk-pixbuf-loader-rsvg libnotify-tools
 else
-    echo 'Desteklenen paket yöneticisi bulunamadı (apt-get, dnf, pacman, zypper). README.md dosyasına bakın.' >&2
+    msg install_packages "No supported package manager found (apt-get, dnf, pacman, zypper). See README.md." >&2
     exit 1
 fi
 if ! /usr/bin/python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))'; then
-    echo 'Python 3.9 veya üzeri gerekir; dağıtımınızın sistem Python sürümü desteklenmiyor.' >&2
+    msg install_python "Python 3.9 or later is required; your distribution's system Python is not supported." >&2
     exit 1
 fi
 install -D -m 0644 "$DIR/70-mouse-battery.rules" /etc/udev/rules.d/70-mouse-battery.rules
@@ -70,12 +74,12 @@ Hidden=false
 NoDisplay=true
 X-GNOME-Autostart-enabled=true
 Name=Mouse Battery Indicator
-Comment=Monster Pusat mouse pil göstergesi
+Comment=Monster Pusat mouse battery indicator
 EOF
 install -m 0644 -o "$TARGET_USER" -g "$TARGET_GROUP" "$TEMP_DESKTOP" "$AUTOSTART/mouse-battery-indicator.desktop"
-echo 'Kurulum tamamlandı. Pil okuma testi:'
+msg install_done 'Installation complete. Battery reading test:'
 sudo -u "$TARGET_USER" /usr/bin/python3 "$DIR/mouse_battery.py" || {
-    echo 'Alıcıyı yeniden takın ve mouse açıkken testi tekrar deneyin.'
+    msg install_retry 'Replug the receiver and try the test again with the mouse switched on.'
 }
-echo "Başlatma: /usr/bin/python3 \"$DIR/mouse_tray.py\""
-echo 'GNOME üst barında görünmesi için AppIndicator uzantısı etkin olmalıdır.'
+echo "$(msg install_start 'Start with:') /usr/bin/python3 \"$DIR/mouse_tray.py\""
+msg install_extension 'On GNOME, the AppIndicator extension must be enabled for the icon to appear in the top bar.'

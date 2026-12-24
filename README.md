@@ -14,7 +14,7 @@ The terminal reader works independently of the desktop indicator.
 
 This is an unofficial community project, not a Monster product or driver.
 It does not add a device to GNOME Settings / UPower's battery list.
-The application currently uses Turkish menu labels and diagnostic messages.
+The interface is available in [20 languages](#language) and follows the system language.
 
 ## Compatibility
 
@@ -137,9 +137,30 @@ charging. A large percentage jump within the same connection mode triggers one
 additional reading after three seconds. USB reads run outside the GTK thread;
 only one query is in flight at a time. A second indicator instance exits.
 
-Open the menu for connection details, last reading time, **Şimdi yenile**
-(refresh now), or **Kapat** (quit). Low-battery notifications repeat at most once
+Open the menu for connection details, last reading time, **Refresh now**,
+or **Quit**. Low-battery notifications repeat at most once
 every ten minutes while continuously below the threshold and disconnected.
+
+## Language
+
+The reader, indicator, and installer start in the system language, taken from
+`LC_ALL`, `LC_MESSAGES`, `LANG`, and `LANGUAGE`. English is used when the system
+language is not available. To choose one yourself:
+
+```bash
+python3 mouse_battery.py --list-langs   # available codes; * marks the active one
+python3 mouse_battery.py --lang es      # use Spanish from now on
+python3 mouse_battery.py --lang auto    # follow the system again
+```
+
+`mouse_tray.py` accepts the same options. The choice is saved in
+`$XDG_CONFIG_HOME/mouse-battery/language` (`~/.config/mouse-battery/language` by
+default), so it also applies at autostart. A running indicator switches within
+roughly five seconds, without a restart.
+
+`en` English · `zh` 简体中文 · `hi` हिन्दी · `es` Español · `ar` العربية · `fr` Français · `bn` বাংলা · `pt` Português · `ru` Русский · `ur` اردو · `id` Bahasa Indonesia · `de` Deutsch · `ja` 日本語 · `tr` Türkçe · `ko` 한국어 · `vi` Tiếng Việt · `it` Italiano · `fa` فارسی · `pl` Polski · `nl` Nederlands
+
+Texts live in `locales/<code>.json`; corrections from native speakers are welcome.
 
 ## Known device behavior
 
@@ -157,9 +178,9 @@ also observed on real hardware. Other firmware formats are not assumed compatibl
 
 | Symptom | What to check |
 | --- | --- |
-| `USB alıcı bulunamadı` | Connect the `260d:1074` receiver. Other IDs and Bluetooth are not discovered. |
-| `USB erişim izni yok` | Install the udev rule, replug the receiver, and use an active local desktop session. |
-| `Fare yanıt vermedi` | Wake or switch on the mouse; use the menu's refresh action. |
+| `USB receiver not found` | Connect the `260d:1074` receiver. Other IDs and Bluetooth are not discovered. |
+| `No USB access permission` | Install the udev rule, replug the receiver, and use an active local desktop session. |
+| `The mouse did not reply` | Wake or switch on the mouse; use the menu's refresh action. |
 | `No module named gi` / unavailable namespace | Install the system GI packages and use the system Python. |
 | Process runs but no tray icon | Enable an AppIndicator / StatusNotifier host in your desktop. |
 | Percentage changes after plugging in | See the known device behavior above; retain raw reports when reporting it. |
@@ -189,6 +210,7 @@ is not proof of real hardware or desktop compatibility.
 | --- | --- |
 | `mouse_battery.py` | Shared Linux hidraw reader and command-line tool |
 | `mouse_tray.py` | GTK/AppIndicator UI, background polling, local SVG/PNG icons |
+| `mouse_i18n.py`, `locales/` | Language selection and translations |
 | `70-mouse-battery.rules` | Receiver-specific device permissions |
 | `install.sh` | Package (apt/dnf/pacman/zypper) and udev installation, and per-user autostart |
 | `tests/` | Hardware-independent regression tests |
@@ -210,8 +232,8 @@ sudo rm -f /etc/udev/rules.d/99-mouse-battery.rules
 sudo udevadm control --reload-rules
 ```
 
-Unplug/replug the receiver. You can also remove `~/.cache/mouse-battery/` if you
-use the default cache location. Shared system dependencies are left installed.
+Unplug/replug the receiver. You can also remove `~/.cache/mouse-battery/` and
+`~/.config/mouse-battery/` if you use the default locations. Shared system dependencies are left installed.
 
 ## Credits and license
 
