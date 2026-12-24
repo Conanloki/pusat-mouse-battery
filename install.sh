@@ -21,13 +21,35 @@ if [[ -z "$TARGET_HOME" || ! -d "$TARGET_HOME" ]]; then
     msg install_home 'User home directory not found.' >&2
     exit 1
 fi
-if ! command -v apt-get >/dev/null || ! command -v udevadm >/dev/null; then
-    msg install_requires 'This installer requires apt-get and udev. For other distributions, see README.md.' >&2
+if ! command -v udevadm >/dev/null; then
+    msg install_requires "This installer requires udev. See README.md." >&2
     exit 1
 fi
-apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-3.0 \
-    gir1.2-gdkpixbuf-2.0 gir1.2-ayatanaappindicator3-0.1 librsvg2-common libnotify-bin
-install -m 0644 "$DIR/70-mouse-battery.rules" /etc/udev/rules.d/70-mouse-battery.rules
+# Select by package manager so derivatives work without a distribution list.
+if command -v apt-get >/dev/null; then
+    apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-3.0 \
+        gir1.2-gdkpixbuf-2.0 gir1.2-ayatanaappindicator3-0.1 librsvg2-common libnotify-bin
+elif command -v dnf >/dev/null; then
+    # Fedora ships the xlib typelib GTK needs in gobject-introspection.
+    dnf install -y python3-gobject gobject-introspection gtk3 gdk-pixbuf2 \
+        libayatana-appindicator-gtk3 librsvg2 libnotify
+elif command -v pacman >/dev/null; then
+    # No -y: refreshing without a full upgrade would cause a partial upgrade.
+    pacman -S --needed --noconfirm python-gobject gtk3 gdk-pixbuf2 \
+        libayatana-appindicator librsvg libnotify
+elif command -v zypper >/dev/null; then
+    zypper --non-interactive install python3 python3-gobject python3-gobject-Gdk \
+        typelib-1_0-Gtk-3_0 typelib-1_0-GdkPixbuf-2_0 \
+        typelib-1_0-AyatanaAppIndicator3-0_1 gdk-pixbuf-loader-rsvg libnotify-tools
+else
+    msg install_packages "No supported package manager found (apt-get, dnf, pacman, zypper). See README.md." >&2
+    exit 1
+fi
+if ! /usr/bin/python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))'; then
+    msg install_python "Python 3.9 or later is required; your distribution's system Python is not supported." >&2
+    exit 1
+fi
+install -D -m 0644 "$DIR/70-mouse-battery.rules" /etc/udev/rules.d/70-mouse-battery.rules
 # Remove the rule installed by earlier versions of this application.
 rm -f /etc/udev/rules.d/99-mouse-battery.rules
 udevadm control --reload-rules
