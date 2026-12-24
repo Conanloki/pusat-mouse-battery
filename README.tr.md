@@ -75,6 +75,23 @@ süresi içinde güncellenir. Şimşek **kablo bağlı** demektir; tek başına 
 kanıtlamaz. Aynı bağlantı türünde büyük yüzde değişimleri üç saniye sonra bir ek
 okumayla kontrol edilir. Bağlantı hatasında eski yüzde yerine `—` gösterilir.
 
+## Dil
+
+Okuyucu, gösterge ve kurulum betiği sistem diliyle başlar; sistem dili
+desteklenmiyorsa İngilizce kullanılır. Dili elle seçmek için:
+
+```bash
+python3 mouse_battery.py --list-langs   # kullanılabilir diller
+python3 mouse_battery.py --lang tr      # bundan sonra Türkçe kullan
+python3 mouse_battery.py --lang auto    # yeniden sistem dilini izle
+```
+
+`mouse_tray.py` aynı seçenekleri kabul eder. Seçim varsayılan olarak
+`~/.config/mouse-battery/language` dosyasında saklanır ve otomatik başlatmada da
+geçerlidir. Çalışan gösterge yaklaşık beş saniye içinde yeni dile geçer.
+
+`en` English · `zh` 简体中文 · `hi` हिन्दी · `es` Español · `ar` العربية · `fr` Français · `bn` বাংলা · `pt` Português · `ru` Русский · `ur` اردو · `id` Bahasa Indonesia · `de` Deutsch · `ja` 日本語 · `tr` Türkçe · `ko` 한국어 · `vi` Tiếng Việt · `it` Italiano · `fa` فارسی · `pl` Polski · `nl` Nederlands
+
 ## Bilinen cihaz davranışı
 
 Test edilen cihaz kablo takılıyken **%95**, kablo çıkarılmışken **%100** bildirdi.
@@ -122,7 +139,7 @@ sudo udevadm control --reload-rules
 ```
 
 Alıcıyı yeniden takın. İsteğe bağlı olarak varsayılan ikon önbelleği
-`~/.cache/mouse-battery/` silinebilir. Ortak sistem bağımlılıkları kaldırılmaz.
+`~/.cache/mouse-battery/` ve dil seçimi `~/.config/mouse-battery/` silinebilir. Ortak sistem bağımlılıkları kaldırılmaz.
 
 ## Kaynak ve lisans
 
